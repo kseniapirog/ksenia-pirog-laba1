@@ -1,8 +1,24 @@
-#include "lab4.h"
+#include <iostream>
 #include <random>
 #include <iomanip>
 #include <algorithm>
+#include <string>
+#include <clocale>
+#include <cstddef>
 
+// === Объявления ===
+enum class Task {
+    StaticArray = 1,
+    DynamicArray = 2,
+    Exit = 0
+};
+
+Task showMenu();
+void runApplication();
+void taskStaticArray();
+void taskDynamicArray();
+
+// === Вспомогательные функции (анонимный namespace) ===
 namespace {
 
     const std::size_t N = 7;
@@ -46,7 +62,8 @@ namespace {
 
     void table(const char* lbl, std::size_t sC, std::size_t sS, std::size_t bC, std::size_t bS) {
         std::cout << lbl << "\n" << std::left
-            << std::setw(18) << "Метод" << std::setw(14) << "Сравнений" << std::setw(14) << "Перестановок" << "\n"
+            << std::setw(18) << "Метод" << std::setw(14) << "Сравнений" << std::setw(14) <<
+            "Перестановок" << "\n"
             << std::string(46, '-') << "\n"
             << std::setw(18) << "Selection Sort" << std::setw(14) << sC << std::setw(14) << sS << "\n"
             << std::setw(18) << "Bubble Sort" << std::setw(14) << bC << std::setw(14) << bS << "\n\n";
@@ -60,70 +77,82 @@ namespace {
         std::copy(arr, arr + n, a); std::copy(arr, arr + n, b);
         selSort(a, n, true, sC, sS); bubSort(b, n, true, bC, bS);
         std::cout << "По возрастанию: "; print(a, n);
-        table((std::string(pfx) + " — по возрастанию (исходный)").c_str(), sC, sS, bC, bS);
+        
+        std::string lbl1 = std::string(pfx) + " — по возрастанию (исходный)";
+        table(lbl1.c_str(), sC, sS, bC, bS);
 
         selSort(a, n, true, sC, sS); bubSort(b, n, true, bC, bS);
         std::cout << "Повторно: "; print(a, n);
-        table((std::string(pfx) + " — по возрастанию (повторно)").c_str(), sC, sS, bC, bS);
+        
+        std::string lbl2 = std::string(pfx) + " — по возрастанию (повторно)";
+        table(lbl2.c_str(), sC, sS, bC, bS);
 
         selSort(a, n, false, sC, sS); bubSort(b, n, false, bC, bS);
         std::cout << "По убыванию: "; print(a, n);
-        table((std::string(pfx) + " — по убыванию").c_str(), sC, sS, bC, bS);
+        
+        std::string lbl3 = std::string(pfx) + " — по убыванию";
+        table(lbl3.c_str(), sC, sS, bC, bS);
 
         delete[] a; delete[] b;
     }
 
-} 
+} // конец анонимного namespace
 
-namespace lab4 {
+// === Основная логика программы ===
 
-    [[nodiscard]] Task showMenu() {
-        std::cout << "\n=== Меню ===\n1. Статический\n2. Динамический\n0. Выход\nВыбор: ";
-        int c; std::cin >> c;
-        return static_cast<Task>(c);
-    }
+Task showMenu() {
+    std::cout << "\n=== Меню ===\n1. Статический\n2. Динамический\n0. Выход\nВыбор: ";
+    int c; std::cin >> c;
+    return static_cast<Task>(c);
+}
 
-    void runApplication() {
-        bool r = true;
-        while (r) {
-            switch (showMenu()) {
-            case Task::StaticArray:  taskStaticArray();  break;
+void runApplication() {
+    bool r = true;
+    while (r) {
+        switch (showMenu()) {
+            case Task::StaticArray: taskStaticArray(); break;
             case Task::DynamicArray: taskDynamicArray(); break;
             case Task::Exit: r = false; std::cout << "Выход.\n"; break;
             default: std::cout << "Неверный выбор.\n";
-            }
         }
     }
+}
 
-    void taskStaticArray() {
-        std::cout << "\n--- Статический (" << N << ") ---\n";
-        int arr[N];
-        for (std::size_t i = 0; i < N; ++i) arr[i] = randInt();
-        run(arr, N, "Статический");
-    }
+void taskStaticArray() {
+    std::cout << "\n— Статический (" << N << ") —\n";
+    int arr[N];
+    for (std::size_t i = 0; i < N; ++i) arr[i] = randInt();
+    run(arr, N, "Статический");
+}
 
-    void taskDynamicArray() {
-        std::cout << "\n--- Динамический ---\nРазмер: ";
-        std::size_t n; std::cin >> n;
-        if (!n) { std::cout << "Размер > 0\n"; return; }
+void taskDynamicArray() {
+    std::cout << "\n— Динамический —\nРазмер: ";
+    std::size_t n; std::cin >> n;
+    if (!n) { std::cout << "Размер > 0\n"; return; }
 
-        int* arr = new int[n];
-        for (std::size_t i = 0; i < n; ++i) arr[i] = randInt();
+    int* arr = new int[n];
+    for (std::size_t i = 0; i < n; ++i) arr[i] = randInt();
 
-        std::cout << "Исходный: "; print(arr, n);
-        std::cout << "1 — по возрастанию, 2 — по убыванию: ";
-        int o; std::cin >> o;
-        bool asc = (o == 1);
+    std::cout << "Исходный: "; print(arr, n);
+    std::cout << "1 — по возрастанию, 2 — по убыванию: ";
+    int o; std::cin >> o;
+    bool asc = (o == 1);
 
-        int* a = new int[n], * b = new int[n];
-        std::size_t sC, sS, bC, bS;
-        std::copy(arr, arr + n, a); std::copy(arr, arr + n, b);
-        selSort(a, n, asc, sC, sS); bubSort(b, n, asc, bC, bS);
+    int* a = new int[n], * b = new int[n];
+    std::size_t sC, sS, bC, bS;
+    
+    std::copy(arr, arr + n, a); std::copy(arr, arr + n, b);
+    selSort(a, n, asc, sC, sS); bubSort(b, n, asc, bC, bS);
 
-        std::cout << "Отсортированный: "; print(a, n);
-        table("Динамический", sC, sS, bC, bS);
+    std::cout << "Отсортированный: "; print(a, n);
+    table("Динамический", sC, sS, bC, bS);
 
-        delete[] arr; delete[] a; delete[] b;
-    }
+    delete[] arr; delete[] a; delete[] b;
+}
 
+// === Точка входа ===
+int main() {
+    std::setlocale(LC_ALL, "Russian");
+    runApplication();
+    return 0;
 }
